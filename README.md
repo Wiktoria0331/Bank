@@ -9,7 +9,7 @@ Program będzie uwzględniał kolejki, ograniczoną liczbę klientów w budynku,
 
 ## Technologie
 
-- Język programowania: C/C++
+- Język programowania: C++
 - System operacyjny: Linux
 - Mechanizmy systemowe: procesy, synchronizacja i komunikacja międzyprocesowa
 
