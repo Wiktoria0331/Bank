@@ -196,9 +196,10 @@ Przebieg: Wysłanie sygnału 2 podczas pracy banku, gdy w budynku znajdują się
 Oczekiwany przebieg: Wszyscy klienci natychmiast opuszczają budynek, niezależnie od tego, czy są aktualnie obsługiwani, czy czekają w kolejkach.
 
 
-
 ## Test 13
 
 W tym teście sprawdzamy działanie banku przy dużej liczbie klientów.
 
 Przebieg: Wygenerowanie dużej liczby klientów przychodzących do banku w krótkim czasie.
+
+Oczekiwany przebieg: Program działa bez zawieszania się, klienci są poprawnie obsługiwani, a ustalone ograniczenia i zasady działania banku nie są naruszane.
