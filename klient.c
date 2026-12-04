@@ -6,8 +6,8 @@
 
 int main() {
     printf("Klient przychodzi do banku\n");
-    printf("PID klienta: %d\n",getpid());
-    printf("PPID klienta: %d\n",getppid());
+    //printf("PID klienta: %d\n",getpid());
+    //printf("PPID klienta: %d\n",getppid());
 
     srand(time(NULL) + getpid());
     int los = rand() % 100;

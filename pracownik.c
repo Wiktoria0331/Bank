@@ -9,10 +9,9 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    printf("Pracownik rozpoczyna prace\n");
-    printf("Stanowisko: %s\n", argv[1]);
-    printf("PID pracownika: %d\n",getpid());
-    printf("PPID pracownika: %d\n",getppid());
+    printf("Pracownik rozpoczyna prace, Stanowisko: %s\n", argv[1]);
+    //printf("PID pracownika: %d\n",getpid());
+    //printf("PPID pracownika: %d\n",getppid());
 
 
     sleep(10);
