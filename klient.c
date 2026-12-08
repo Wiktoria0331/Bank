@@ -2,10 +2,13 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <time.h>
+#include <sys/ipc.h>
+#include <sys/sem.h>
 
 
 int main(int argc, char *argv[]) {
-    printf("Klient przychodzi do banku\n");
+    printf("Klient %d przychodzi przed bank\n", getpid());
+
     //printf("PID klienta: %d\n",getpid());
     //printf("PPID klienta: %d\n",getppid());
 
@@ -14,6 +17,19 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     int semid = atoi(argv[1]);
+
+    struct sembuf wejscie;
+
+    wejscie.sem_num = 0;
+    wejscie.sem_op = -1;
+    wejscie.sem_flg = 0;
+
+    if (semop(semid, &wejscie, 1) == -1) {
+        perror("semop error");
+        return 1;
+    }
+
+    printf("Klient %d wchodzi do banku\n", getpid());
 
     srand(time(NULL) + getpid());
     int los = rand() % 100;
@@ -31,14 +47,26 @@ int main(int argc, char *argv[]) {
         stanowisko = "EKH";
     }
 
-    printf("Klient chce udac sie do: %s\n", stanowisko);
+    printf("Klient %d chce udac sie do: %s\n",getpid(), stanowisko);
     printf("ID semafora klienta: %d\n", semid);
 
 
 
-    sleep(3);
+    sleep(10);
 
-    printf("Klient opuszcza bank\n");
+    struct sembuf wyjscie;
+
+    wyjscie.sem_num = 0;
+    wyjscie.sem_op = 1;
+    wyjscie.sem_flg = 0;
+
+    if (semop(semid, &wyjscie, 1) == -1) {
+        perror("semop error");
+        return 1;
+    }
+
+    printf("Klient %d opuszcza bank\n", getpid());
+
 
     return 0;
 }
