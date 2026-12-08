@@ -4,10 +4,16 @@
 #include <time.h>
 
 
-int main() {
+int main(int argc, char *argv[]) {
     printf("Klient przychodzi do banku\n");
     //printf("PID klienta: %d\n",getpid());
     //printf("PPID klienta: %d\n",getppid());
+
+    if (argc != 2) {
+        printf("Niepoprawna liczba argumentow");
+        return 1;
+    }
+    int semid = atoi(argv[1]);
 
     srand(time(NULL) + getpid());
     int los = rand() % 100;
@@ -26,6 +32,7 @@ int main() {
     }
 
     printf("Klient chce udac sie do: %s\n", stanowisko);
+    printf("ID semafora klienta: %d\n", semid);
 
 
 
