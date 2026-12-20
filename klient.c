@@ -4,6 +4,7 @@
 #include <time.h>
 #include <sys/ipc.h>
 #include <sys/sem.h>
+#include <sys/msg.h>
 
 
 int main(int argc, char *argv[]) {
@@ -12,11 +13,12 @@ int main(int argc, char *argv[]) {
     //printf("PID klienta: %d\n",getpid());
     //printf("PPID klienta: %d\n",getppid());
 
-    if (argc != 2) {
+    if (argc != 3) {
         printf("Niepoprawna liczba argumentow");
         return 1;
     }
     int semid = atoi(argv[1]);
+    int msgid = atoi(argv[2]);
 
     struct sembuf wejscie;
 

@@ -5,9 +5,12 @@
 #include <time.h>
 #include <sys/ipc.h>
 #include <sys/sem.h>
+#include <sys/msg.h>
 
 
 int main() {
+    int blad = 0;
+
     srand(time(NULL));
     int liczba_klientow = 5;
     int N = 3;
@@ -44,6 +47,33 @@ int main() {
 
     snprintf(semid_str, dlugosc + 1, "%d", semid);
 
+    int msgid = msgget(IPC_PRIVATE, IPC_CREAT | 0600);
+
+    if (msgid == -1){
+        perror("msgid error");
+        free(semid_str);
+        if (semctl(semid, 0, IPC_RMID) == -1) {
+            perror("semctl error");
+        }
+        exit(1);
+    }
+
+    int dlugosc_msg = snprintf(NULL, 0, "%d", msgid);
+    char *msgid_str = malloc(dlugosc_msg + 1);
+
+    if (msgid_str == NULL) {
+        perror("malloc error");
+        free(semid_str);
+        if (semctl(semid, 0, IPC_RMID) == -1) {
+            perror("semctl error");
+        }
+        if (msgctl(msgid, IPC_RMID, NULL) == -1) {
+            perror("msgctl error");
+        }
+        exit(1);
+    }
+    snprintf(msgid_str, dlugosc_msg + 1, "%d", msgid);
+
 
 
     //tworzenie dyrektora
@@ -66,7 +96,7 @@ int main() {
         }
         if(pid == 0) {
             printf("Utworzono pracownika nr. %d, stanowisko: %s",(i+1),stanowiska[i]);
-            execl("./pracownik","pracownik",stanowiska[i],(char *)NULL);
+            execl("./pracownik","pracownik",stanowiska[i],msgid_str,(char *)NULL);
             perror("execl error");
             return 1;
         }
@@ -91,15 +121,17 @@ int main() {
         }
         if(pid_klient == 0) {
             printf("Utworzono %d klienta\n", i);
-            execl("./klient","klient",semid_str,(char *)NULL);
+            execl("./klient","klient",semid_str,msgid_str,(char *)NULL);
             perror("execl error");
             return 1;
         }
+
         //printf("PID utworzonego klienta: %d\n", pid_klient);
         sleep(rand()%3+1);
 
     }
     free(semid_str);
+    free(msgid_str);
 
 
 
@@ -115,9 +147,15 @@ int main() {
 
     if (semctl(semid, 0, IPC_RMID) == -1) {
         perror("semctl error");
-        return 1;
+        blad= 1;
     }
+
+    if (msgctl(msgid, IPC_RMID, NULL) == -1) {
+        perror("msgctl error");
+        blad= 1;
+    }
+
     printf("Dyrektor zamyka bank\n");
 
-    return 0;
+    return blad;
 }
