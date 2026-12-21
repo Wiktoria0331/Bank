@@ -73,6 +73,24 @@ int main() {
         exit(1);
     }
     snprintf(msgid_str, dlugosc_msg + 1, "%d", msgid);
+    pid_t *pidy_klientow = malloc(liczba_klientow * sizeof(pid_t));
+
+    if (pidy_klientow == NULL) {
+        perror("malloc error");
+
+        free(semid_str);
+        free(msgid_str);
+
+        if (semctl(semid, 0, IPC_RMID) == -1) {
+            perror("semctl error");
+        }
+
+        if (msgctl(msgid, IPC_RMID, NULL) == -1) {
+            perror("msgctl error");
+        }
+
+        return 1;
+    }
 
 
 
@@ -113,6 +131,8 @@ int main() {
 
     //generowanie klientow
 
+
+
     for (int i =1; i<=liczba_klientow;i++) {
         pid_t pid_klient =  fork();
         if (pid_klient == -1 ) {
@@ -125,6 +145,7 @@ int main() {
             perror("execl error");
             return 1;
         }
+        pidy_klientow[i-1] = pid_klient;
 
         //printf("PID utworzonego klienta: %d\n", pid_klient);
         sleep(rand()%3+1);
@@ -137,11 +158,18 @@ int main() {
 
 
 
-    for (int i =0; i<6+liczba_klientow;i++) {
-        pid_t zakonczony_pid = wait(NULL);
-        if (zakonczony_pid == -1) {
-            perror("wait error");
+    for (int i =0; i<liczba_klientow;i++) {
+        if (waitpid(pidy_klientow[i], NULL, 0) == -1) {
+            perror("waitpid error");
             return 1;
+        }
+    }
+    free(pidy_klientow);
+
+    for (int i = 0; i < 6; i++) {
+        if (wait(NULL) == -1) {
+            perror("wait error");
+            blad = 1;
         }
     }
 
