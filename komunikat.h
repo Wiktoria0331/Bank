@@ -8,6 +8,8 @@
 #define DKB 3
 #define EKH 4
 #define DKZ 5
+#define ODPOWIEDZ 100L
+
 
 struct komunikat {
     long mtype;
