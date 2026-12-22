@@ -39,9 +39,29 @@ int main(int argc, char *argv[]) {
     //printf("PPID pracownika: %d\n",getppid());
 
 
-    sleep(10);
+    struct komunikat kom;
 
-    printf("Pracownik konczy prace\n");
+    while (1) {
+        if (msgrcv(msgid,&kom, sizeof(kom.pid_klienta), typ,0) == -1) {
+            perror("msgrcv error");
+            return 1;
+        }
+        if (kom.pid_klienta == 0) {
+            break;
+        }
+        printf("Klient %d przychodzi do stanowiska %s\n", kom.pid_klienta, argv[1]);
+        sleep(2);
+        printf("Pracownik %s zakonczyl obsluge klienta %d\n", argv[1],kom.pid_klienta);
+        kom.mtype =ODPOWIEDZ+ kom.pid_klienta;
+        if (msgsnd(msgid,&kom,sizeof(kom.pid_klienta),0) == -1) {
+            perror("msgsnd error");
+            return 1;
+        };
+
+    }
+
+
+    printf("Pracownik %s konczy prace\n",argv[1]);
 
     return 0;
 }

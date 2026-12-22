@@ -7,7 +7,6 @@
 #include <sys/msg.h>
 #include "komunikat.h"
 
-
 int main(int argc, char *argv[]) {
     printf("Klient %d przychodzi przed bank\n", getpid());
 
@@ -59,7 +58,7 @@ int main(int argc, char *argv[]) {
     }
 
     printf("Klient %d chce udac sie do: %s\n",getpid(), stanowisko);
-    printf("ID semafora klienta: %d\n", semid);
+    //printf("ID semafora klienta: %d\n", semid);
 
 
 
@@ -84,9 +83,18 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    printf("Klient %d wyslal wiadomosc do stanowiska %s", getpid(), stanowisko);
+    printf("Klient %d wyslal wiadomosc do stanowiska %s\n", getpid(), stanowisko);
 
-    sleep(10);
+    if (msgrcv(msgid, &kom, sizeof(kom.pid_klienta), ODPOWIEDZ + getpid(), 0) == -1) {
+        perror("msgrcv error");
+
+        if (semop(semid, &wyjscie, 1) == -1) {
+            perror("semop error");
+        }
+        return 1;
+
+    }
+    printf("Klient %d otrzymal potwierdzenie zakonczenia obslugi\n",getpid());
 
     if (semop(semid, &wyjscie, 1) == -1) {
         perror("semop error");
