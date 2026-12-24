@@ -10,6 +10,9 @@
 #define DKZ 5
 #define ODPOWIEDZ 100L
 
+#define BILETOMAT1 10
+#define BILETOMAT2 11
+
 
 struct komunikat {
     long mtype;
