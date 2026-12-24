@@ -7,6 +7,8 @@
 #include <sys/sem.h>
 #include <sys/msg.h>
 #include "komunikat.h"
+#include <sys/shm.h>
+#include "bank.h"
 
 int main() {
     int blad = 0;
@@ -15,7 +17,9 @@ int main() {
     int liczba_klientow = 5;
     int N = 3;
 
-    int semid = semget(IPC_PRIVATE, 1, IPC_CREAT | 0600);
+
+    // semafory
+    int semid = semget(IPC_PRIVATE, 2, IPC_CREAT | 0600);
 
     if (semid == -1) {
         perror("semget error");
@@ -23,6 +27,14 @@ int main() {
     }
 
     if (semctl(semid, 0, SETVAL, N) == -1) {
+        perror("semctl error");
+        if (semctl(semid, 0, IPC_RMID) == -1) {
+            perror("semctl IPC_RMID error");
+        }
+        return 1;
+    }
+
+    if (semctl(semid, 1, SETVAL, 1) == -1) {
         perror("semctl error");
         if (semctl(semid, 0, IPC_RMID) == -1) {
             perror("semctl IPC_RMID error");
@@ -47,6 +59,9 @@ int main() {
 
     snprintf(semid_str, dlugosc + 1, "%d", semid);
 
+
+
+    //kolejki
     int msgid = msgget(IPC_PRIVATE, IPC_CREAT | 0600);
 
     if (msgid == -1){
@@ -57,6 +72,7 @@ int main() {
         }
         exit(1);
     }
+
 
     int dlugosc_msg = snprintf(NULL, 0, "%d", msgid);
     char *msgid_str = malloc(dlugosc_msg + 1);
@@ -94,6 +110,83 @@ int main() {
 
 
 
+
+    //pamiec dzielona
+    int shmid=shmget(IPC_PRIVATE, sizeof(struct dane_banku), IPC_CREAT | 0600);
+
+
+    if (shmid == -1) {
+        perror("shmget error");
+        free(semid_str);
+        free(msgid_str);
+        free(pidy_klientow);
+        if (semctl(semid, 0, IPC_RMID) == -1) {
+            perror("semctl error");
+        }
+        if (msgctl(msgid, IPC_RMID, NULL) == -1) {
+            perror("msgctl error");
+        }
+
+        exit(1);
+    }
+
+    struct dane_banku *bank = shmat(shmid, NULL, 0);
+
+    if (bank == (void *)-1 ) {
+        perror("shmat error");
+        free(semid_str);
+        free(msgid_str);
+        free(pidy_klientow);
+        if (semctl(semid, 0, IPC_RMID) == -1) {
+            perror("semctl error");
+        }
+        if (msgctl(msgid, IPC_RMID, NULL) == -1) {
+            perror("msgctl error");
+        }
+        if (shmctl(shmid, IPC_RMID, NULL)==-1 ) {
+            perror("shmctl error");
+            blad= 1;
+        }
+
+
+        exit(1);
+    }
+
+    bank -> obsluzeni =0;
+
+    int dlugosc_shm = snprintf(NULL, 0, "%d", shmid);
+    char *shmid_str = malloc(dlugosc_shm + 1);
+
+    if (shmid_str == NULL) {
+
+        perror("malloc error");
+        free(semid_str);
+        free(msgid_str);
+        free(pidy_klientow);
+
+        if (semctl(semid, 0, IPC_RMID) == -1) {
+            perror("semctl error");
+        }
+        if (msgctl(msgid, IPC_RMID, NULL) == -1) {
+            perror("msgctl error");
+        }
+
+
+        if (shmdt(bank) == -1) {
+            perror("shmdt error");
+            blad = 1;
+        }
+
+        if (shmctl(shmid, IPC_RMID, NULL)==-1 ) {
+            perror("shmctl error");
+            blad= 1;
+        }
+        exit(1);
+
+    }
+
+    snprintf(shmid_str, dlugosc_shm + 1, "%d", shmid);
+
     //tworzenie dyrektora
 
     printf("Dyrektor otwiera bank\n");
@@ -114,7 +207,7 @@ int main() {
         }
         if(pid == 0) {
             printf("Utworzono pracownika, PID: %d, stanowisko: %s\n",getpid(),stanowiska[i]);
-            execl("./pracownik","pracownik",stanowiska[i],msgid_str,(char *)NULL);
+            execl("./pracownik","pracownik",stanowiska[i],msgid_str,shmid_str,semid_str,(char *)NULL);
             perror("execl error");
             return 1;
         }
@@ -153,6 +246,7 @@ int main() {
     }
     free(semid_str);
     free(msgid_str);
+    free(shmid_str);
 
 
 
@@ -201,6 +295,9 @@ int main() {
         }
     }
 
+
+    printf("Liczba obsluzonych klientow: %d\n", bank->obsluzeni);
+
     if (semctl(semid, 0, IPC_RMID) == -1) {
         perror("semctl error");
         blad= 1;
@@ -210,6 +307,16 @@ int main() {
             perror("msgctl error");
             blad= 1;
         }
+    }
+
+    if (shmdt(bank) == -1) {
+        perror("shmdt error");
+        blad = 1;
+    }
+
+    if (shmctl(shmid, IPC_RMID, NULL)==-1 ) {
+        perror("shmctl error");
+        blad= 1;
     }
     printf("Dyrektor zamyka bank\n");
 

@@ -7,6 +7,7 @@
 #include <sys/msg.h>
 #include "komunikat.h"
 
+
 int main(int argc, char *argv[]) {
     printf("Klient %d przychodzi przed bank\n", getpid());
 
