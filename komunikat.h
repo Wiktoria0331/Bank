@@ -9,6 +9,7 @@
 #define EKH 4
 #define DKZ 5
 #define ODPOWIEDZ 100L
+#define ODPOWIEDZ_BILETY 1000000000L
 
 #define BILETOMAT1 10
 #define BILETOMAT2 11

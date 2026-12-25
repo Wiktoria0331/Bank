@@ -43,6 +43,13 @@ int main (int argc, char *argv[]) {
         printf("Biletomat %d, PID klienta: %d \n", nr_biletomatu,kom.pid_klienta);
         sleep(1);
         printf("Biletomat %d wydal bilet, PID klienta: %d \n", nr_biletomatu,kom.pid_klienta);
+
+        kom.mtype = ODPOWIEDZ_BILETY + kom.pid_klienta;
+
+        if (msgsnd(msgid, &kom, sizeof(kom.pid_klienta), 0) == -1) {
+            perror("msgsnd");
+            exit(1);
+        }
     }
     printf("Biletomat %d konczy prace\n", nr_biletomatu);
 
