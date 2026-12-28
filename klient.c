@@ -73,6 +73,36 @@ int main(int argc, char *argv[]) {
 
 
     struct komunikat kom;
+
+    kom.mtype = BILETOMAT1;
+    kom.pid_klienta = getpid();
+
+    if (msgsnd(msgid, &kom, sizeof(kom.pid_klienta), 0 ) == -1) {
+        perror("msgsnd error");
+
+        if (semop(semid, &wyjscie, 1) == -1) {
+            perror("semop error");
+
+        }
+        return 1;
+    }
+
+    if (msgrcv(msgid,&kom,sizeof(kom.pid_klienta), ODPOWIEDZ_BILETY + getpid(),0 ) == -1) {
+        perror("msgrcv error");
+
+        if (semop(semid, &wyjscie, 1) == -1) {
+            perror("semop error");
+        }
+
+        return 1;
+    }
+    printf("Klient %d otrzymal bilet\n", getpid());
+
+
+
+
+
+
     kom.mtype = typ;
     kom.pid_klienta = getpid();
     if (msgsnd(msgid, &kom, sizeof(kom.pid_klienta), 0) == -1) {
