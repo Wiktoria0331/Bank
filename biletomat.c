@@ -42,6 +42,21 @@ int main (int argc, char *argv[]) {
 
     struct komunikat kom;
 
+    struct sembuf zajmij;
+
+    zajmij.sem_num = 1;
+    zajmij.sem_op = -1;
+    zajmij.sem_flg = SEM_UNDO;
+
+    struct sembuf zwolnij;
+
+    zwolnij.sem_num = 1;
+    zwolnij.sem_op = 1;
+    zwolnij.sem_flg = SEM_UNDO;
+
+
+
+
 
     while (1) {
         if (msgrcv(msgid, &kom,sizeof(kom.pid_klienta), typ, 0) == -1) {
@@ -52,6 +67,26 @@ int main (int argc, char *argv[]) {
         if (kom.pid_klienta ==0) {
             break;
         }
+
+        if (semop(semid, &zajmij, 1) == -1) {
+            perror("semop");
+            return 1;
+        }
+
+        if (nr_biletomatu == 1) {
+            bank ->kolejka1--;
+        }
+        else if (nr_biletomatu == 2) {
+            bank ->kolejka2--;
+        }
+
+
+        if (semop(semid, &zwolnij, 1) == -1) {
+            perror("semop");
+            return 1;
+        }
+
+
         printf("Biletomat %d, PID klienta: %d \n", nr_biletomatu,kom.pid_klienta);
         sleep(1);
         printf("Biletomat %d wydal bilet, PID klienta: %d \n", nr_biletomatu,kom.pid_klienta);

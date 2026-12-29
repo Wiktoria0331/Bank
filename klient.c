@@ -91,9 +91,56 @@ int main(int argc, char *argv[]) {
     kom.mtype = BILETOMAT1;
     kom.pid_klienta = getpid();
 
+
+    struct sembuf zajmij;
+
+    zajmij.sem_num = 1;
+    zajmij.sem_op = -1;
+    zajmij.sem_flg = SEM_UNDO;
+
+    struct sembuf zwolnij;
+
+    zwolnij.sem_num = 1;
+    zwolnij.sem_op = 1;
+    zwolnij.sem_flg = SEM_UNDO;
+
+
+
+
+    if (semop(semid, &zajmij, 1) == -1) {
+        perror("semop error");
+        if (semop(semid, &wyjscie, 1) == -1) {
+            perror("semop error");
+        }
+        return 1;
+    }
+    bank -> kolejka1 ++;
+
+
+    if (semop(semid, &zwolnij, 1) == -1) {
+        perror("semop");
+        if (semop(semid, &wyjscie, 1) == -1) {
+            perror("semop error");
+        }
+        return 1;
+    }
+
+
     if (msgsnd(msgid, &kom, sizeof(kom.pid_klienta), 0 ) == -1) {
         perror("msgsnd error");
 
+        if (semop(semid, &zajmij, 1) == -1) {
+            perror("semop error");
+        }
+        else {
+
+            bank -> kolejka1 --;
+
+
+            if (semop(semid, &zwolnij, 1) == -1) {
+                perror("semop error");
+            }
+        }
         if (semop(semid, &wyjscie, 1) == -1) {
             perror("semop error");
 
@@ -119,6 +166,8 @@ int main(int argc, char *argv[]) {
 
     kom.mtype = typ;
     kom.pid_klienta = getpid();
+
+
     if (msgsnd(msgid, &kom, sizeof(kom.pid_klienta), 0) == -1) {
         perror("msgsnd error");
         if (semop(semid, &wyjscie, 1) == -1) {
