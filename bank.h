@@ -3,6 +3,8 @@
 
 struct dane_banku {
     int obsluzeni;
+    int kolejka1;
+    int kolejka2;
 };
 
 #endif

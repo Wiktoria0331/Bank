@@ -3,15 +3,21 @@
 #include <stdlib.h>
 #include <sys/msg.h>
 #include "komunikat.h"
+#include <sys/shm.h>
+#include "bank.h"
+#include <sys/sem.h>
 
 
 int main (int argc, char *argv[]) {
-    if (argc != 3) {
+    if (argc != 5) {
         printf("Podano zla liczbe argumentow\n");
         return 1;
     }
     int nr_biletomatu = atoi(argv[1]);
     int msgid = atoi(argv[2]);
+    int shmid = atoi(argv[3]);
+    int semid = atoi(argv[4]);
+
     long typ;
 
 
@@ -23,6 +29,12 @@ int main (int argc, char *argv[]) {
     }
     else {
         printf("Niepoprawny numer biletomatu\n");
+        return 1;
+    }
+    struct dane_banku *bank =  shmat(shmid, NULL,0);
+
+    if (bank == (void *) -1) {
+        perror("shmat error");
         return 1;
     }
 
@@ -52,6 +64,12 @@ int main (int argc, char *argv[]) {
         }
     }
     printf("Biletomat %d konczy prace\n", nr_biletomatu);
+
+    if (shmdt(bank) == -1) {
+        perror("shmdt");
+        return 1;
+    }
+
 
     return 0;
 

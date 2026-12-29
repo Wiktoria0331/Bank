@@ -153,6 +153,10 @@ int main() {
     }
 
     bank -> obsluzeni =0;
+    bank -> kolejka1 = 0;
+    bank -> kolejka2 = 0;
+
+
 
     int dlugosc_shm = snprintf(NULL, 0, "%d", shmid);
     char *shmid_str = malloc(dlugosc_shm + 1);
@@ -215,7 +219,7 @@ int main() {
                 numer = "2";
             }
 
-            execl("./biletomat","biletomat",numer,msgid_str,(char *)NULL);
+            execl("./biletomat","biletomat",numer,msgid_str,shmid_str,semid_str , (char *)NULL);
             perror("execl error");
             return 1;
         }
@@ -259,7 +263,7 @@ int main() {
         }
         if(pid_klient == 0) {
             printf("Utworzono %d klienta, PID: %d \n", i,getpid());
-            execl("./klient","klient",semid_str,msgid_str,(char *)NULL);
+            execl("./klient","klient",semid_str,msgid_str,shmid_str, (char *)NULL);
             perror("execl error");
             return 1;
         }

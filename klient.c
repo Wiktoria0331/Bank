@@ -6,6 +6,8 @@
 #include <sys/sem.h>
 #include <sys/msg.h>
 #include "komunikat.h"
+#include <sys/shm.h>
+#include "bank.h"
 
 
 int main(int argc, char *argv[]) {
@@ -14,12 +16,22 @@ int main(int argc, char *argv[]) {
     //printf("PID klienta: %d\n",getpid());
     //printf("PPID klienta: %d\n",getppid());
 
-    if (argc != 3) {
+    if (argc != 4) {
         printf("Niepoprawna liczba argumentow");
         return 1;
     }
     int semid = atoi(argv[1]);
     int msgid = atoi(argv[2]);
+    int shmid = atoi(argv[3]);
+
+
+    struct dane_banku *bank = shmat(shmid, NULL, 0);
+
+    if (bank == (void *) -1) {
+        perror("shmat error");
+        return 1;
+    }
+
 
     struct sembuf wejscie;
 
@@ -31,6 +43,8 @@ int main(int argc, char *argv[]) {
         perror("semop error");
         return 1;
     }
+
+
 
     printf("Klient %d wchodzi do banku\n", getpid());
 
@@ -134,6 +148,11 @@ int main(int argc, char *argv[]) {
 
 
     printf("Klient %d opuszcza bank\n", getpid());
+
+    if (shmdt(bank) == -1) {
+        perror("shmdt error");
+        return 1;
+    }
 
 
     return 0;
