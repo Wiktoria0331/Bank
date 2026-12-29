@@ -88,7 +88,6 @@ int main(int argc, char *argv[]) {
 
     struct komunikat kom;
 
-    kom.mtype = BILETOMAT1;
     kom.pid_klienta = getpid();
 
 
@@ -114,8 +113,15 @@ int main(int argc, char *argv[]) {
         }
         return 1;
     }
-    bank -> kolejka1 ++;
 
+    if ( bank -> kolejka1 <= bank -> kolejka2  ) {
+        kom.mtype = BILETOMAT1;
+        bank -> kolejka1 ++;
+    }
+    else {
+        kom.mtype = BILETOMAT2;
+        bank -> kolejka2 ++;
+    }
 
     if (semop(semid, &zwolnij, 1) == -1) {
         perror("semop");
@@ -133,9 +139,14 @@ int main(int argc, char *argv[]) {
             perror("semop error");
         }
         else {
+            if (kom.mtype == BILETOMAT1) {
+                bank -> kolejka1 --;
+            }
 
-            bank -> kolejka1 --;
+            else {
+                bank -> kolejka2 --;
 
+            }
 
             if (semop(semid, &zwolnij, 1) == -1) {
                 perror("semop error");

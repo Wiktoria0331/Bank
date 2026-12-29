@@ -328,6 +328,9 @@ int main() {
 
 
     printf("Liczba obsluzonych klientow: %d\n", bank->obsluzeni);
+    printf("dlugosc kolejki nr 1: %d\n", bank->kolejka1);
+    printf("dlugosc kolejki nr 2: %d\n", bank->kolejka2);
+
 
     if (semctl(semid, 0, IPC_RMID) == -1) {
         perror("semctl error");
