@@ -199,16 +199,26 @@ int main() {
 
     //biletomat
 
-    pid_t pid_biletomatu = fork();
+    for (int i=0 ; i<2; i++) {
+        pid_t pid_biletomatu = fork();
 
-    if (pid_biletomatu == -1) {
-        perror("fork error");
-        return 1;
-    }
-    if (pid_biletomatu == 0) {
-        execl("./biletomat","biletomat","1",msgid_str,(char *)NULL);
-        perror("execl error");
-        return 1;
+        if (pid_biletomatu == -1) {
+            perror("fork error");
+            return 1;
+        }
+        char *numer;
+        if (pid_biletomatu == 0) {
+            if (i == 0) {
+                numer = "1";
+            }
+            else {
+                numer = "2";
+            }
+
+            execl("./biletomat","biletomat",numer,msgid_str,(char *)NULL);
+            perror("execl error");
+            return 1;
+        }
     }
 
 
@@ -280,14 +290,14 @@ int main() {
 
 
     const long typ_procesow[] = {
-        K,K,DKI,DKB,EKH,DKZ, BILETOMAT1
+        K,K,DKI,DKB,EKH,DKZ, BILETOMAT1, BILETOMAT2
     };
 
     struct komunikat kom;
 
     kom.pid_klienta = 0;
 
-    for (int i =0; i<7; i++) {
+    for (int i =0; i<8; i++) {
         kom.mtype = typ_procesow[i];
         if (msgsnd(msgid, &kom, sizeof(kom.pid_klienta), IPC_NOWAIT) == -1) {
             perror("msgsnd error");
@@ -305,7 +315,7 @@ int main() {
     }
 
 
-    for (int i = 0; i < 7; i++) {
+    for (int i = 0; i < 8; i++) {
         if (wait(NULL) == -1) {
             perror("wait error");
             blad = 1;
