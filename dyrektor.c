@@ -14,9 +14,8 @@ int main() {
     int blad = 0;
 
     srand(time(NULL));
-    int liczba_klientow = 5;
-    int N = 3;
-
+    int liczba_klientow = 20;
+    int N = 10;
 
     // semafory
     int semid = semget(IPC_PRIVATE, 2, IPC_CREAT | 0600);
@@ -155,6 +154,10 @@ int main() {
     bank -> obsluzeni =0;
     bank -> kolejka1 = 0;
     bank -> kolejka2 = 0;
+    bank -> biletomat1_otwarty = 1;
+    bank -> biletomat2_otwarty = 0;
+    bank->N = N;
+    bank->prog_kolejki = (N + 1) / 2;
 
 
 
@@ -270,7 +273,7 @@ int main() {
         pidy_klientow[i-1] = pid_klient;
 
         //printf("PID utworzonego klienta: %d\n", pid_klient);
-        sleep(rand()%3+1);
+        sleep(1);
 
     }
     free(semid_str);

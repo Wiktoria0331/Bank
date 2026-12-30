@@ -114,7 +114,11 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    if ( bank -> kolejka1 <= bank -> kolejka2  ) {
+
+
+
+
+    if (bank -> biletomat1_otwarty == 1 && (bank -> kolejka1 <= bank -> kolejka2 || bank -> biletomat2_otwarty == 0 ) ) {
         kom.mtype = BILETOMAT1;
         bank -> kolejka1 ++;
     }
@@ -122,6 +126,19 @@ int main(int argc, char *argv[]) {
         kom.mtype = BILETOMAT2;
         bank -> kolejka2 ++;
     }
+
+    if (bank->biletomat1_otwarty == 1 && bank->biletomat2_otwarty == 0 && bank->kolejka1 > bank->prog_kolejki) {
+        bank->biletomat2_otwarty = 1;
+        printf("Otwarto biletomat 2\n");
+        }
+    else if (bank->biletomat1_otwarty == 0 && bank->biletomat2_otwarty == 1 && bank->kolejka2 > bank->prog_kolejki) {
+
+        bank->biletomat1_otwarty = 1;
+        printf("Otwarto biletomat 1\n");
+    }
+
+
+
 
     if (semop(semid, &zwolnij, 1) == -1) {
         perror("semop");

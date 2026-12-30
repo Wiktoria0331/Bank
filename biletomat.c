@@ -75,9 +75,18 @@ int main (int argc, char *argv[]) {
 
         if (nr_biletomatu == 1) {
             bank ->kolejka1--;
+            if (bank->biletomat1_otwarty == 1 && bank->biletomat2_otwarty == 1 && 2L * bank->kolejka1 < bank->N) {
+                bank->biletomat1_otwarty = 0;
+                printf("Zamknieto biletomat 1 dla nowych klientow\n");
+            }
         }
         else if (nr_biletomatu == 2) {
             bank ->kolejka2--;
+
+            if (bank->biletomat1_otwarty == 1 && bank->biletomat2_otwarty == 1 && 2L * bank->kolejka2 < bank->N) {
+                bank->biletomat2_otwarty = 0;
+                printf("Zamknieto biletomat 2 dla nowych klientow\n");
+            }
         }
 
 
@@ -88,7 +97,7 @@ int main (int argc, char *argv[]) {
 
 
         printf("Biletomat %d, PID klienta: %d \n", nr_biletomatu,kom.pid_klienta);
-        sleep(1);
+        sleep(4);
         printf("Biletomat %d wydal bilet, PID klienta: %d \n", nr_biletomatu,kom.pid_klienta);
 
         kom.mtype = ODPOWIEDZ_BILETY + kom.pid_klienta;
